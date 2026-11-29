@@ -1,0 +1,12 @@
+{
+  "experiment": "GET /trips over HTTP; 100 requests; 10 clients",
+  "requests": 100,
+  "concurrency": 10,
+  "success_rate": 1.0,
+  "duration_seconds": 0.582,
+  "throughput_rps": 171.72,
+  "p50_ms": 17.62,
+  "p95_ms": 40.78,
+  "max_ms": 536.29,
+  "scope": "Local processes; authenticated reads only; not booking throughput"
+}

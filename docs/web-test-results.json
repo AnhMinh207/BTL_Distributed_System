@@ -1,0 +1,7 @@
+{
+  "tests": 9,
+  "failures": 0,
+  "errors": 0,
+  "seconds": 15.578,
+  "scope": "Public gateway, assets, access control, complete booking over HTTP"
+}
