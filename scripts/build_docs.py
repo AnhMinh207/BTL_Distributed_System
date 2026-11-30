@@ -55,9 +55,9 @@ def document(pages, slides=False):
     if slides:
         css += 'body{font-size:17pt}h1{font-size:28pt;margin:5mm 0}table{font-size:13pt}li{margin:4mm 0}pre{font-size:12pt}'
     css += f'@page{{size:{size};margin:14mm}}.page{{height:{height}}}'
-    output = '<!doctype html><html lang="vi"><meta charset="utf-8"><title>DS03 — Báo cáo</title><style>' + css + '</style><body>'
+    output = '<!doctype html><html lang="vi"><meta charset="utf-8"><title>DS03 — Các hệ thống phân tán</title><style>' + css + '</style><body>'
     for i, (title, content) in enumerate(pages, 1):
-        output += '<section class="page"><div class="eyebrow">DISTRIBUTED SYSTEMS · DS03 · RIDE HAILING</div>'
+        output += '<section class="page"><div class="eyebrow">CÁC HỆ THỐNG PHÂN TÁN · DS03 · RIDE HAILING</div>'
         output += '<h1>' + title + '</h1>' + content
         output += f'<footer><span>DS03 · Prototype học phần · 25/11/2026</span><span>{i} / {len(pages)}</span></footer></section>'
     return output + '</body></html>'
@@ -110,7 +110,7 @@ def main():
     pages = []
     add = lambda title, body: pages.append((title, body))
     add('BÁO CÁO BÀI TẬP LỚN', '<div class="cover">' +
-        p('<strong>Học phần: Distributed Systems</strong>') +
+        p('<strong>Học phần: Các hệ thống phân tán</strong>') +
         '<h1>DS03<br>Hệ thống gọi xe<br>Microservices</h1>' +
         p('Mô phỏng Grab/Uber · REST · Message Queue · Saga · Eventual Consistency') +
         p(f'Nhóm: {team_value("Tên nhóm")} · Lớp: {team_value("Lớp")}<br>Giảng viên: {team_value("Giảng viên")}') +

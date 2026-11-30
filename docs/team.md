@@ -1,6 +1,6 @@
 # Thông tin nhóm — cần điền dữ liệu thật
 
-- Học phần: Distributed Systems
+- Học phần: Các hệ thống phân tán
 - Đề tài: DS03 — Ride-hailing microservices system simulating Grab/Uber
 - Lớp: [điền]
 - Giảng viên: [điền]

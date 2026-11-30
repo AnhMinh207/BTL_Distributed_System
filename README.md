@@ -1,5 +1,7 @@
 # DS03 — Hệ thống gọi xe microservices mô phỏng Grab/Uber
 
+**Học phần: Các hệ thống phân tán.**
+
 Triển khai theo mục 4, 7, 9–13 của **COURSE PROJECT SPECIFICATION.pdf**. Có **7 microservice nghiệp vụ** (đã thêm Pricing), **message broker bền vững**, **collector log/trace** và **web API Gateway**. Mỗi backend có SQLite riêng; không dịch vụ nào đọc database của dịch vụ khác.
 
 Đối chiếu đầy đủ từng yêu cầu 7.1–7.5: [docs/ds03-audit.md](docs/ds03-audit.md). Hướng dẫn circuit breaker, giá động, tracing, dashboard và scale Matching: [docs/advanced.md](docs/advanced.md).

@@ -19,21 +19,28 @@
     "no_sample_team_or_placeholders": true,
     "chapter_page_breaks": true,
     "original_cover_image_preserved": true,
-    "cover_identical_except_member_names": true,
     "no_text_outside_paper": true,
-    "table_of_contents_matches_pages": true
+    "table_of_contents_matches_pages": true,
+    "course_name_correct_in_report_and_slides": true,
+    "layout_unchanged_outside_course_lines": true
   },
-  "cover_changed_pixels_outside_member_area": 0,
   "scope": "Document validation, not a new application benchmark",
   "outputs": {
     "docs/report.pdf": {
-      "bytes": 903523,
-      "sha256": "03af9baccc79f94f83ac783be10388f47b01f9b8c74008913c2534a6f181bccd"
+      "bytes": 1768247,
+      "sha256": "03152eed0f0d6df901937442ef59ceea8082b844d53a3f7807ce01cdb4e7b334"
     },
     "Bao_cao_DS03.pdf": {
-      "bytes": 903523,
-      "sha256": "03af9baccc79f94f83ac783be10388f47b01f9b8c74008913c2534a6f181bccd"
+      "bytes": 1768247,
+      "sha256": "03152eed0f0d6df901937442ef59ceea8082b844d53a3f7807ce01cdb4e7b334"
+    },
+    "docs/slides.pdf": {
+      "bytes": 711519,
+      "sha256": "c376cb80af8aefb279a5ba5b63dcd6236afed4af3f9d2df328200aa0270070e2"
     }
   },
-  "delivery_format": "PDF only; DOC/DOCX files removed at user request"
+  "delivery_format": "PDF only; DOC/DOCX files removed at user request",
+  "course_name": "Các hệ thống phân tán",
+  "report_body_pages_unchanged": 28,
+  "slide_course_headers_updated": 12
 }
