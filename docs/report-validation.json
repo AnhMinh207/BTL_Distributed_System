@@ -1,0 +1,39 @@
+{
+  "pages": 29,
+  "members_verified": [
+    {
+      "name": "Nguyễn Khắc Anh Minh",
+      "student_id": "B23DCCE065"
+    },
+    {
+      "name": "Trịnh Gia Huy",
+      "student_id": "B23DCCE047"
+    },
+    {
+      "name": "Nguyễn Thế Khải",
+      "student_id": "B23DCAT144"
+    }
+  ],
+  "checks": {
+    "all_member_details": true,
+    "no_sample_team_or_placeholders": true,
+    "chapter_page_breaks": true,
+    "original_cover_image_preserved": true,
+    "cover_identical_except_member_names": true,
+    "no_text_outside_paper": true,
+    "table_of_contents_matches_pages": true
+  },
+  "cover_changed_pixels_outside_member_area": 0,
+  "scope": "Document validation, not a new application benchmark",
+  "outputs": {
+    "docs/report.pdf": {
+      "bytes": 903523,
+      "sha256": "03af9baccc79f94f83ac783be10388f47b01f9b8c74008913c2534a6f181bccd"
+    },
+    "Bao_cao_DS03.pdf": {
+      "bytes": 903523,
+      "sha256": "03af9baccc79f94f83ac783be10388f47b01f9b8c74008913c2534a6f181bccd"
+    }
+  },
+  "delivery_format": "PDF only; DOC/DOCX files removed at user request"
+}

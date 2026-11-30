@@ -2,6 +2,7 @@
 
 No external dependency. Export the HTML using scripts/export_pdf.py or browser Print.
 """
+import argparse
 import html
 import json
 from pathlib import Path
@@ -63,10 +64,29 @@ def document(pages, slides=False):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--report-only', action='store_true',
+                        help='Generate report.html without changing slides or evidence.')
+    args = parser.parse_args()
     DOCS.mkdir(exist_ok=True)
     results = json.loads((DOCS / 'test-results.json').read_text(encoding='utf-8'))
     perf = json.loads((DOCS / 'performance.json').read_text(encoding='utf-8'))
     team = (DOCS / 'team.md').read_text(encoding='utf-8')
+    readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+    assignments = []
+    for line in readme.splitlines():
+        if not line.startswith('| **Thành viên '):
+            continue
+        cells = [cell.strip().replace('**', '').replace('`', '')
+                 for cell in line.strip('|').split('|')]
+        if len(cells) != 4:
+            raise ValueError('Each README assignment must have four columns.')
+        member = cells[0].split('—', 1)[1].strip()
+        if member not in team:
+            raise ValueError('Member details must match README.md and docs/team.md: ' + member)
+        assignments.append((member, *cells[1:]))
+    if len(assignments) != 3:
+        raise ValueError('Expected three member assignments in README.md.')
     docker_file = DOCS / 'docker-results.json'
     docker_result = json.loads(docker_file.read_text(encoding='utf-8')) if docker_file.exists() else {'tests': []}
     docker_passed = sum(t['status'] == 'passed' for t in docker_result['tests'])
@@ -94,24 +114,26 @@ def main():
         '<h1>DS03<br>Hệ thống gọi xe<br>Microservices</h1>' +
         p('Mô phỏng Grab/Uber · REST · Message Queue · Saga · Eventual Consistency') +
         p(f'Nhóm: {team_value("Tên nhóm")} · Lớp: {team_value("Lớp")}<br>Giảng viên: {team_value("Giảng viên")}') +
-        p('Thành viên và MSSV: hoàn thiện theo trang 2 và docs/team.md.') +
+        p('<strong>Thành viên thực hiện:</strong><br>' +
+          '<br>'.join(esc(member) for member, *_ in assignments)) +
         p('Ngày tạo bản triển khai: 25/11/2026 · Nguồn yêu cầu: COURSE PROJECT SPECIFICATION.pdf') +
         '<div class="callout">Bản kỹ thuật có kết quả chạy thực. Cần hoàn thiện thông tin nhóm, bằng chứng đóng góp và chạy lại trên máy nhóm trước nộp.</div></div>')
     add('1. Thông tin nhóm và phân công',
-        p('Đề quy định nhóm tối đa 3 thành viên, mỗi người phụ trách phần việc cụ thể và có bằng chứng trên GitHub. Chưa có thông tin cá nhân trong yêu cầu nên báo cáo giữ các trường trống có chủ đích; bảng dưới là đề xuất để nhóm điều chỉnh, không xác nhận đóng góp đã xảy ra.') +
-        table(['Thành viên / MSSV', 'Phần việc', 'Bằng chứng cần có'], [
-            ('[Người 1] / [MSSV 1]', 'Identity, Driver, REST, bảo mật', 'Commit/PR thật; test S01–S03'),
-            ('[Người 2] / [MSSV 2]', 'Trip, Matching, Saga, đồng thời', 'Commit/PR thật; test C01–C03, R06'),
-            ('[Người 3, nếu có] / [MSSV 3]', 'Broker, Payment, Notification, triển khai', 'Commit/PR thật; R01–R05, hiệu năng')]) +
-        p('Thông tin nguồn hiện có trong docs/team.md:') + code(team[:2400]) +
-        p('Các thành viên cần hiểu toàn bộ kiến trúc, tham gia demo và giải thích cơ chế mình triển khai. Nếu nhóm có ít hơn 3 người, phân công lại đủ phạm vi. Không tạo lịch sử Git hay danh tính giả để thay bằng chứng thực tế.'))
+        p('Nhóm gồm 3 thành viên. Phạm vi phụ trách dưới đây được đồng bộ từ bảng phân công trong README.md; thông tin nhóm lưu tại docs/team.md. Kiểm thử, mã nguồn và nội dung demo từng người được trình bày ở phụ lục phân công cuối báo cáo.') +
+        table(['Thành viên / MSSV', 'Nhiệm vụ phụ trách'],
+              [(member, work) for member, work, _, _ in assignments]) +
+        p('<strong>Repository:</strong> <a href="' + team_value('Repository GitHub') + '">' +
+          team_value('Repository GitHub') + '</a>') +
+        p('<strong>Phối hợp phần dùng chung:</strong> Với src/common.py, thành viên 1 phụ trách xác thực/validation; thành viên 2 phụ trách transaction và tạo sự kiện outbox; thành viên 3 phụ trách publish/consume và inbox. Cả nhóm thống nhất API, schema sự kiện và Correlation ID, review thay đổi dùng chung và kiểm thử tích hợp.') +
+        p('<strong>Báo cáo và vấn đáp:</strong> Mỗi thành viên viết phần báo cáo/slide tương ứng, chuẩn bị demo và hiểu kiến trúc tổng thể, REST/MQ, outbox/inbox, idempotency và Saga. Kết quả hoàn thành và đóng góp cá nhân cần được xác nhận bằng commit/PR thực tế.'))
     add('2. Tóm tắt và cấu trúc báo cáo',
         p('Dự án xây dựng prototype đặt xe từ lúc hành khách gửi yêu cầu đến khi tài xế hoàn tất và thanh toán mô phỏng. Hệ thống gồm Identity, Driver, Trip, Matching, Pricing, Payment, Notification và một broker riêng. Mỗi dịch vụ chạy trong tiến trình độc lập, sở hữu SQLite riêng và giao tiếp qua mạng; không truy vấn chéo dữ liệu.') +
         p('Luồng đồng bộ dùng REST để đăng nhập, thao tác chuyến và giữ tài xế. Luồng bất đồng bộ dùng hàng đợi có lưu bền, lease, ACK, retry và dead-letter. Saga phối hợp các giao dịch cục bộ; hủy, quá hạn hoặc thanh toán thất bại kích hoạt giải phóng tài xế. Outbox và inbox giảm rủi ro mất sự kiện và lặp tác dụng sau crash.') +
         p(f'Bộ đánh giá chạy {results["tests"]} bài qua HTTP thật giữa 9 tiến trình: {passed} đạt, {results["failures"]} thất bại và {results["errors"]} lỗi. Mất kết nối được tái hiện bằng kill tiến trình, không thay bằng biến trạng thái giả. ' + docker_note) +
         table(['Phạm vi', 'Trang'], [('Bài toán, phân tích, kiến trúc', '4–8'), ('API, MQ, discovery', '9–11'),
              ('Đồng thời, nhất quán, Saga', '12–14'), ('Lỗi, bảo mật, triển khai', '15–18'),
-             ('Kiểm thử, hiệu năng', '19–21'), ('Giới hạn, kết luận, tham khảo, phụ lục', '22–24')]) +
+             ('Kiểm thử, hiệu năng', '19–21'), ('Giới hạn, kết luận, tham khảo, phụ lục', '22–24'),
+             ('Tính năng nâng cao', '25–27'), ('Kiểm thử và demo theo phân công', '28')]) +
         p('Đây là sản phẩm học phần; chưa phải dịch vụ gọi xe vận hành công khai. Có web tiếng Việt cho hai vai trò và CLI. Bản đồ đường phố thật dùng OpenStreetMap + Leaflet, hỗ trợ click/kéo ghim lấy tọa độ. Vị trí tài xế demo và thanh toán được mô phỏng; chưa có chỉ đường/ETA hay tiền thật.'))
     add('3. Bài toán và yêu cầu',
         p('Hành khách muốn tạo chuyến với điểm đón và điểm đến. Tài xế công bố trạng thái cùng vị trí mô phỏng, nhận đề nghị rồi chấp nhận hoặc từ chối. Sau khi chấp nhận, tài xế bắt đầu và hoàn thành chuyến. Hệ thống tính giá phía server, tạo thanh toán mô phỏng và thông báo cho các bên liên quan.') +
@@ -303,7 +325,7 @@ def main():
         code('python scripts/start.py --open\npython scripts/test.py\npython tests/test_web.py\npython scripts/demo.py --pause\npython scripts/build_docs.py\npython scripts/export_pdf.py') +
         p('Nguồn bằng chứng: docs/test-results.json, docs/performance.json và log JSONL trong run_directory của kết quả. docs/evidence.jsonl chứa một mẫu sự kiện từ lần chạy gần nhất; xem đủ log runtime khi cần truy vết. Thời gian log UTC; ngày trình bày trong tài liệu theo lịch học phần.') +
         p('Web được kiểm chứng riêng bằng 9 bài proxy và các thao tác trên Edge thật, gồm đặt xe/nhận chuyến/thanh toán, demo tự động, session reload và mobile không tràn ngang. Kết quả: docs/web-test-results.json, docs/browser-results.json. Demo vấn đáp tiếp tục dùng sáu cảnh phân tán trong docs/demo.md; mọi thành viên trình bày phần việc thật.') +
-        table(['Trước nộp', 'Người thực hiện'], [('Điền tên, MSSV, lớp, giảng viên và repo; cập nhật bìa', 'Nhóm'),
+        table(['Trước nộp', 'Người thực hiện'], [('Kiểm tra thông tin thành viên; bổ sung lớp, giảng viên và tên nhóm', 'Nhóm'),
               ('Commit/PR của từng người, review và hiểu code', 'Từng thành viên'),
               ('Chạy Compose, kiểm tra PDF/font và số đo mới nhất', 'Nhóm'),
               ('GitHub repo, quyền giảng viên, final tag/release', 'Chủ repo'),
@@ -327,9 +349,18 @@ def main():
         code('docker compose --env-file .env -f deploy/compose.yaml -f deploy/scale.yaml up --build -d\npython tests/test_advanced.py\npython scripts/advanced_demo.py --pause') +
         p('A04 đã chạy 2 process Matching, cả hai xử lý event thật; kill một process và instance còn lại tiếp tục xử lý. deploy/scale.yaml cấu hình 3 container, bỏ host port trùng và cấp volume riêng. Broker/Driver/Trip và các writer SQLite khác vẫn một instance, chưa chịu mất đĩa hay đạt HA.') +
         p('Bộ đánh giá tách rõ phạm vi: 24 bài bắt buộc; 6 nâng cao; 9 gateway; các ca Docker/browser là chạy kiểm chứng trên môi trường khác, không tính thành bài nghiệp vụ mới. 7.5 là phần nâng cao trong đề; các nhóm tính năng đã có hiện thực, với giới hạn cụ thể như audit.') +
-        p('Mở docs/ds03-audit.md để đối chiếu từng dòng 7.1–7.5; docs/advanced.md có hướng dẫn tái lập. Các file kết quả được sinh từ lần chạy thật. Nhóm vẫn phải hoàn thiện tên/MSSV, đóng góp GitHub, đăng ký và vấn đáp theo yêu cầu học phần.'))
-    assert len(pages) == 27
+        p('Mở docs/ds03-audit.md để đối chiếu từng dòng 7.1–7.5; docs/advanced.md có hướng dẫn tái lập. Các file kết quả được sinh từ lần chạy thật. Thông tin 3 thành viên và phân công đã cập nhật; nhóm cần bổ sung lớp/giảng viên/tên nhóm, xác nhận đóng góp GitHub, đăng ký và vấn đáp theo yêu cầu học phần.'))
+    add('Phụ lục: kiểm thử và demo theo phân công',
+        ''.join('<h2>' + esc(member) + '</h2>' +
+                p('<strong>Mã nguồn phụ trách:</strong> ' + esc(files)) +
+                p('<strong>Kiểm thử, demo và tài liệu:</strong> ' + esc(demo))
+                for member, _, files, demo in assignments) +
+        p('<strong>Kiểm thử chung:</strong> python scripts/test.py; python tests/test_advanced.py; python tests/test_web.py. Thành viên 1 kiểm tra giao diện; thành viên 2 kiểm tra trạng thái/nghiệp vụ; thành viên 3 tổng hợp log và bằng chứng chạy thực tế. Cả nhóm đối chiếu docs/ds03-audit.md và rà soát báo cáo/slide trước khi nộp.'))
+    assert len(pages) == 28
     (DOCS / 'report.html').write_text(document(pages), encoding='utf-8')
+    if args.report_only:
+        print(f'Generated report.html ({len(pages)} pages).')
+        return
     slides = [
         ('DS03 · Hệ thống gọi xe', p('7 business microservice · Web + CLI · REST · Durable MQ · Saga') + p('Nhóm / lớp / MSSV: hoàn thiện theo docs/team.md') + p('Bản triển khai và kiểm chứng: 25/11/2026')),
         ('Bài toán và tiêu chí', bullets('Đăng ký hai vai trò; driver cập nhật vị trí và trạng thái.', 'Booking → matching → accept/reject → hoàn tất → payment.', 'Không double-book; retry/dedup/DLQ; compensation; phục hồi thật.')),

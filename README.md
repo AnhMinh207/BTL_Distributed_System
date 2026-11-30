@@ -233,3 +233,14 @@ docker compose --env-file .env -f deploy/compose.yaml start payment
 - Log JSON có node, timestamp UTC, event, correlation_id, result. Không log password/token/body. Cùng correlation ID được giữ từ tạo chuyến qua REST nội bộ và toàn bộ sự kiện Saga.
 
 TLS chưa cấu hình; secret dịch vụ dùng chung trong một miền tin cậy, token chưa có revoke, chưa rate-limit, broker một nút, chưa tự phục hồi mất đĩa. Đây là giới hạn prototype, không phải cấu hình vận hành thực tế. Chi tiết: [thiết kế và API](docs/architecture.md), [ma trận yêu cầu](docs/requirements-matrix.md), [báo cáo](docs/report.pdf), [slides](docs/slides.pdf).
+
+## Báo cáo PDF của nhóm
+
+- [Bao_cao_DS03.pdf](Bao_cao_DS03.pdf): báo cáo đặt ngay thư mục gốc để dễ mở.
+- [docs/report.pdf](docs/report.pdf): bản đồng nhất trong thư mục tài liệu.
+
+Báo cáo có 29 trang, giữ bìa PTIT theo mẫu, đã điền đủ họ tên/MSSV và phân công của 3 thành viên; có mục lục, sơ đồ kiến trúc, vòng đời chuyến và số liệu kiểm thử thực tế. Theo yêu cầu của nhóm, repository chỉ giữ bản PDF, không lưu DOC/DOCX.
+
+Trong VS Code, mở file PDF bằng trình xem PDF; cũng có thể mở trực tiếp bằng trình duyệt. Nguồn nội dung nằm tại `docs/report.html`, sơ đồ tại `docs/report-assets/`, kiểm tra định dạng tại `docs/report-validation.json`.
+
+`python scripts/build_docs.py --report-only` cập nhật riêng nội dung HTML, không thay slides và bằng chứng kiểm thử. Bản PDF bàn giao đã được kiểm tra bố cục theo mẫu; xuất lại từ HTML sẽ dùng bố cục HTML.
